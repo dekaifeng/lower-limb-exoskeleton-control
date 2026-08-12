@@ -32,6 +32,15 @@ sensor noise, and an external torque disturbance?
 
 STM32 peripheral integration and real-hardware deployment remain future work.
 
+## Simulation demo
+
+![Synthetic lower-limb exoskeleton control comparison](docs/assets/exoskeleton-control-demo.gif)
+
+The dashed pose is the synthetic reference. The three colored legs show no
+assistance, PD/impedance feedback, and inverse-dynamics feedforward plus PD over
+one steady-state gait cycle. The animation is generated from the same nominal
+simulation used by the quantitative evaluation below.
+
 ## Key simulation result
 
 ![Nominal knee tracking comparison](results/figures/nominal_tracking.png)
@@ -117,6 +126,12 @@ Run the complete reproducible experiment matrix:
 python -m exo_control.cli compare \
   --config configs/default.yaml \
   --output results/
+```
+
+Regenerate the README animation:
+
+```bash
+PYTHONPATH=src:. python scripts/generate_demo_gif.py
 ```
 
 The equivalent installed command is `exo-control`. All model, controller,
