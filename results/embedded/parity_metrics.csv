@@ -1,0 +1,4 @@
+controller,max_abs_difference_nm,mean_abs_difference_nm,rms_difference_nm,peak_c_torque_nm,max_step_change_nm,saturation_reached,rate_limit_reached
+none,0.0,0.0,0.0,0.0,0.0,False,False
+pd,1.4992113570144738e-05,1.458968998453436e-06,3.4478460238682414e-06,35.0,0.6000003814697266,True,True
+inverse_dynamics,1.5421124537340347e-05,1.5029221833984252e-06,3.4644389671501483e-06,35.0,0.6000003814697266,True,True
