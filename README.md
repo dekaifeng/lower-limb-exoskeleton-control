@@ -4,19 +4,21 @@
 
 | Milestone | Date | Scope |
 |---|---|---|
-| Original experience context | Jan–Mar 2025 | Knee-assistance, dynamics/torque-compensation, embedded C/STM32, and ROS work during an algorithm internship. |
-| Independent portfolio reconstruction and public release | Aug 2026 | Built this non-proprietary Python/ROS 2/C11 prototype from scratch with public formulations and synthetic gait data. |
+| Engineering experience | Jan–Mar 2025 | During my algorithm internship, I worked on knee-assistance control, dynamics/D–H torque compensation, embedded C/STM32 gait tracking, and ROS sensor processing. |
+| Public implementation and extension | Aug 2026 | I independently rewrote and extended that work as this Python/ROS 2/C11 repository, using public formulations and synthetic gait inputs. |
 
-These dates distinguish the original experience from the later public portfolio build; the GitHub repository date refers only to the independent reconstruction.
+The repository preserves the technical direction of my internship work while keeping the public implementation independent: it contains no employer source code, data, parameters, documents, or other company IP.
 
 A reproducible lower-limb exoskeleton knee-assistance control prototype with
 planar dynamics, feedforward compensation, impedance control, ROS 2 Humble
 integration, and a portable C11 control core.
 
-> **Provenance and safety statement:** This is an independent reconstruction
-> based on public dynamics formulations and synthetic gait references. It
-> contains no proprietary company code, data, or parameters and is not intended
-> for clinical or safety-critical use.
+> **My contribution and validation boundary:** I implemented the two-link
+> dynamics, controllers and safeguards, deterministic experiments, ROS 2 Humble
+> node graph, portable C11 controller, pytest/CTest coverage, and Python/C
+> numerical-parity checks in this public version. Validation uses synthetic
+> inputs and software simulation; physical-device, clinical, and safety-critical
+> validation are outside the repository scope.
 
 The project asks one focused question: does nominal dynamics compensation
 improve knee trajectory tracking when the simulation includes model error,
