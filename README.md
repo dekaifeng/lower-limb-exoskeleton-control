@@ -1,5 +1,14 @@
 # Lower-Limb Exoskeleton Knee-Assistance Control
 
+## Project timeline and provenance
+
+| Milestone | Date | Scope |
+|---|---|---|
+| Original experience context | Jan–Mar 2025 | Knee-assistance, dynamics/torque-compensation, embedded C/STM32, and ROS work during an algorithm internship. |
+| Independent portfolio reconstruction and public release | Aug 2026 | Built this non-proprietary Python/ROS 2/C11 prototype from scratch with public formulations and synthetic gait data. |
+
+These dates distinguish the original experience from the later public portfolio build; the GitHub repository date refers only to the independent reconstruction.
+
 A reproducible lower-limb exoskeleton knee-assistance control prototype with
 planar dynamics, feedforward compensation, impedance control, ROS 2 Humble
 integration, and a portable C11 control core.
