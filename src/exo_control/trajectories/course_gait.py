@@ -164,6 +164,7 @@ class CourseGait:
         period: float = 1.2,
         fourier_order: int = 8,
         conventions: Mapping[str, JointConvention] | None = None,
+        subject_index: int | None = None,
     ) -> None:
         if period <= 0.0 or not np.isfinite(period):
             raise ValueError("gait period must be finite and positive")
@@ -171,6 +172,13 @@ class CourseGait:
         self.period = float(period)
         self.fourier_order = fourier_order
         self.dataset = CourseGaitDataset.from_directory(self.directory)
+        if subject_index is not None and (
+            isinstance(subject_index, bool)
+            or not isinstance(subject_index, Integral)
+            or not 0 <= subject_index < self.dataset.subject_count
+        ):
+            raise ValueError("subject_index must be a valid zero-based subject row")
+        self.subject_index = subject_index
         supplied = dict(conventions or {})
         if set(supplied) - set(JOINT_FILENAMES):
             raise ValueError("joint conventions contain unknown joints")
@@ -179,7 +187,7 @@ class CourseGait:
         }
         self._models: dict[str, FourierSeries] = {}
         for joint in JOINT_FILENAMES:
-            mapped_deg = self.conventions[joint].apply(self.dataset.mean_deg(joint))
+            mapped_deg = self.mapped_mean_deg(joint)
             self._models[joint] = FourierSeries.fit(np.deg2rad(mapped_deg), self.fourier_order)
 
     def evaluate(self, time: float) -> GaitState:
@@ -217,7 +225,13 @@ class CourseGait:
         return values[:, 0], values[:, 1], values[:, 2]
 
     def mapped_mean_deg(self, name: str) -> NDArray[np.float64]:
-        return self.conventions[name].apply(self.dataset.mean_deg(name))
+        """Mapped reference: population mean by default, or one selected row."""
+        values = (
+            self.dataset.mean_deg(name)
+            if self.subject_index is None
+            else self.dataset.joint(name)[self.subject_index]
+        )
+        return self.conventions[name].apply(values)
 
     def summary(self) -> dict[str, object]:
         joints: dict[str, object] = {}
@@ -242,6 +256,8 @@ class CourseGait:
                 for filename in JOINT_FILENAMES.values()
             },
             "subjects": self.dataset.subject_count,
+            "subject_index": self.subject_index,
+            "reference_basis": "population_mean" if self.subject_index is None else "subject_row",
             "samples_per_cycle": self.dataset.sample_count,
             "period_s": self.period,
             "period_basis": "assumed; raw tables provide normalized phase, not timestamps",

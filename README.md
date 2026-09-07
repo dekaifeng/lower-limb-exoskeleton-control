@@ -1,5 +1,12 @@
 # Lower-Limb Exoskeleton Knee-Assistance Control
 
+Compare PD and model-based knee assistance in reproducible simulation, with
+Python, ROS 2, and a numerically cross-checked portable C11 core.
+
+**Start here:** [simulation](#install-and-run) · [results](#key-simulation-result) ·
+[CI](https://github.com/dekaifeng/lower-limb-exoskeleton-control/actions) ·
+[course-data coordinate contract](docs/course_coordinates.md).
+
 ## Project timeline and provenance
 
 | Milestone | Date | Scope |
@@ -177,6 +184,18 @@ The [checked-in data inspection](results/course_gait/summary.json) and
 [fit plot](results/course_gait/mean_gait_and_fit.png) document this new data path.
 They do not replace the synthetic controller benchmark above. The 1.2 s period
 is assumed, not measured; velocity and acceleration depend on that assumption.
+
+Inspect every subject separately, including fit-error distributions and the
+worst-fitting row, without averaging away between-subject variation:
+
+```bash
+python -m exo_control.cli gait-cohort --output tmp/course-gait-cohort
+```
+
+The report retains source checksums, assumed timing, and unverified mapping
+status. Set `gait.subject_index` to a zero-based row to inspect or simulate one
+subject; omission preserves the population-mean reference. These row indices
+are file positions, not independently verified cross-joint participant IDs.
 
 The example sign and offset mappings are explicit placeholders. Validate the
 course dataset's clinical angle definitions against the model coordinates
@@ -367,7 +386,8 @@ python -m exo_control.cli compare \
 ```
 
 GitHub Actions defines separate Python, ROS 2 Humble, and embedded C jobs. The
-workflow configuration is checked in, but no remote CI result is claimed.
+latest remote results are available in the linked Actions history; a green run
+validates that revision's configured checks, not hardware performance.
 
 ## Repository layout
 

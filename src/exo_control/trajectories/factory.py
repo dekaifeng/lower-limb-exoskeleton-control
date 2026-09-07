@@ -37,4 +37,5 @@ def build_gait(config: dict[str, Any]) -> GaitTrajectory:
         period=period,
         fourier_order=gait.get("fourier_order", 8),
         conventions=conventions,
+        subject_index=gait.get("subject_index"),
     )
