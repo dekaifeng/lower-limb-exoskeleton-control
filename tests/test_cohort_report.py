@@ -5,6 +5,7 @@ import pytest
 from test_course_gait import write_example_course_data
 
 from exo_control.evaluation.cohort_report import export_cohort_report
+from exo_control.evaluation.course_gait_report import export_course_gait_report
 from exo_control.trajectories.course_gait import CourseGait
 
 
@@ -28,3 +29,13 @@ def test_cohort_report_covers_all_rows_and_records_assumptions(tmp_path):
     assert summary["reference_basis"] == "all_subject_rows"
     assert "not anatomically validated" in summary["coordinate_mapping_status"]
     assert summary["fit_rmse_by_joint"]["knee"]["max_deg"] < 1e-10
+
+
+def test_selected_subject_report_does_not_label_a_single_row_as_population_mean(tmp_path):
+    write_example_course_data(tmp_path / "data")
+    export_course_gait_report(CourseGait(tmp_path / "data", subject_index=0), tmp_path / "report")
+    with (tmp_path / "report/subject_gait_and_fit.csv").open() as stream:
+        row = next(csv.DictReader(stream))
+    assert float(row["hip_subject_deg"]) == 29
+    assert "hip_mean_deg" not in row
+    assert float(row["hip_population_std_deg"]) == 1
