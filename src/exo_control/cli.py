@@ -8,10 +8,13 @@ from pathlib import Path
 from typing import Sequence
 
 from exo_control.config import load_config
+from exo_control.evaluation.course_gait_report import export_course_gait_report
 from exo_control.evaluation.metrics import compute_metrics
 from exo_control.evaluation.plots import plot_tracking
 from exo_control.experiments import export_timeseries, run_comparison
 from exo_control.simulation.simulator import run_simulation
+from exo_control.trajectories.course_gait import CourseGait
+from exo_control.trajectories.factory import build_gait
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -29,12 +32,25 @@ def build_parser() -> argparse.ArgumentParser:
     compare = subparsers.add_parser("compare", help="run the complete controller comparison")
     compare.add_argument("--config", default="configs/default.yaml")
     compare.add_argument("--output", default="results")
+
+    gait_summary = subparsers.add_parser(
+        "gait-summary", help="analyze course-provided gait data"
+    )
+    gait_summary.add_argument("--config", default="configs/course_gait.example.yaml")
+    gait_summary.add_argument("--output", default="tmp/course-gait-analysis")
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     config = load_config(args.config)
+    if args.command == "gait-summary":
+        gait = build_gait(config)
+        if not isinstance(gait, CourseGait):
+            raise ValueError("gait-summary requires gait.source: course_data")
+        summary = export_course_gait_report(gait, args.output)
+        print(json.dumps(summary, indent=2))
+        return 0
     if args.command == "run":
         output = Path(args.output)
         if config["noise"]["enabled"]:

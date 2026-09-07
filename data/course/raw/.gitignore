@@ -1,0 +1,5 @@
+*
+!.gitignore
+!Comma_Separated_Hip_Data.txt
+!Comma_Separated_Knee_Data.txt
+!Comma_Separated_Ankle_Data.txt

@@ -1,0 +1,62 @@
+simulation:
+  dt: 0.002
+  duration: 4.8
+  gait_period: 1.2
+  seed: 2026
+  initial_knee_offset: 0.08
+  plant_parameter_scale: 1.0
+
+gait:
+  source: course_data
+  # simulation.gait_period is assumed, not a measured stride duration.
+  data_directory: ../data/course/raw
+  fourier_order: 8
+  # These mappings are deliberately explicit. Verify them against the source
+  # dataset's clinical angle definitions before interpreting joint torques.
+  angle_conventions:
+    hip: {sign: 1.0, offset_deg: 0.0}
+    knee: {sign: 1.0, offset_deg: 0.0}
+    ankle: {sign: 1.0, offset_deg: 0.0}
+
+model:
+  thigh_mass: 7.0
+  shank_mass: 3.5
+  thigh_length: 0.42
+  shank_length: 0.43
+  thigh_com: 0.18
+  shank_com: 0.19
+  thigh_inertia: 0.12
+  shank_inertia: 0.055
+  hip_viscous_friction: 0.08
+  knee_viscous_friction: 0.12
+  gravity: 9.81
+
+human:
+  kp: 10.0
+  kd: 1.4
+
+controller:
+  kp: 28.0
+  kd: 4.0
+  feedforward_scale: 1.0
+  torque_limit: 35.0
+  torque_rate_limit: 300.0
+  measurement_filter_alpha: 0.22
+
+noise:
+  enabled: false
+  angle_std: 0.012
+  velocity_std: 0.08
+
+disturbance:
+  enabled: false
+  start: 2.4
+  duration: 0.12
+  torque: -18.0
+  recovery_threshold: 0.05
+  recovery_dwell: 0.15
+
+experiments:
+  plant_parameter_scales:
+    mass_minus_20: 0.8
+    mass_plus_20: 1.2

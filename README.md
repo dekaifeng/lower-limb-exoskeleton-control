@@ -16,9 +16,10 @@ integration, and a portable C11 control core.
 > **My contribution and validation boundary:** I implemented the two-link
 > dynamics, controllers and safeguards, deterministic experiments, ROS 2 Humble
 > node graph, portable C11 controller, pytest/CTest coverage, and Python/C
-> numerical-parity checks in this public version. Validation uses synthetic
-> inputs and software simulation; physical-device, clinical, and safety-critical
-> validation are outside the repository scope.
+> numerical-parity checks in this public version. Controller validation uses
+> synthetic inputs and software simulation. A separate course-data workflow
+> includes joint-angle tables with Professor Kazerooni's permission;
+> physical-device, clinical, and safety-critical validation remain outside scope.
 
 The project asks one focused question: does nominal dynamics compensation
 improve knee trajectory tracking when the simulation includes model error,
@@ -29,7 +30,8 @@ sensor noise, and an external torque disturbance?
 - Standard sagittal-plane two-link rigid-body dynamics with inertia,
   Coriolis/centrifugal, gravity, and viscous-friction terms.
 - A known analytic hip trajectory and a dynamically simulated knee.
-- An explicitly synthetic Fourier-series gait reference.
+- An explicitly synthetic Fourier-series gait reference, plus an optional
+  loader and periodic fitting workflow for population hip, knee, and ankle data.
 - No-assistance, PD/impedance, and inverse-dynamics feedforward plus PD cases.
 - Torque saturation, slew-rate limiting, and low-pass measurement filtering.
 - Nominal, ±20% mass/inertia mismatch, noisy-sensor, and impulse-like external
@@ -78,8 +80,8 @@ the [complete metrics](results/metrics.csv),
 ## System architecture
 
 ```text
-Synthetic gait ──> hip q/dq/ddq ───────────────┐
-              └─> knee reference ─> controller ├─> prescribed-hip leg plant
+Synthetic or locally fitted gait ──> hip q/dq/ddq ────────────┐
+                              └─> knee reference ─> controller ├─> prescribed-hip leg plant
 Sensor noise ────────────────> filter ─────────┘             │
 External disturbance ────────────────────────────────────────┤
 Simulated human impedance ───────────────────────────────────┘
@@ -151,6 +153,36 @@ experiment scripts. `configs/noisy_sensor.yaml` is a directly runnable noisy
 case, while the comparison command programmatically applies the two explicit
 ±20% plant perturbations from the nominal parameter set.
 
+### Authorized course gait data
+
+Three course-provided hip, knee, and ankle tables (24 subjects × 101 normalized
+phase samples per joint) are included under `data/course/raw/` with Professor
+Homayoon Kazerooni's permission, as confirmed by the maintainer on 2026-09-07.
+See the [source, permission record, and checksums](data/course/README.md).
+No additional download is needed after cloning. Run:
+
+```bash
+python -m exo_control.cli gait-summary \
+  --config configs/course_gait.example.yaml \
+  --output tmp/course-gait-analysis
+```
+
+This computes the population mean and standard deviation, fits a periodic
+Fourier series, differentiates the series analytically, and exports JSON, CSV,
+and a visual fit diagnostic. The same configuration can drive `run` or
+`compare`. Hip, knee, and ankle are all fitted, while the current plant still
+uses prescribed hip motion and simulates only the knee.
+
+The [checked-in data inspection](results/course_gait/summary.json) and
+[fit plot](results/course_gait/mean_gait_and_fit.png) document this new data path.
+They do not replace the synthetic controller benchmark above. The 1.2 s period
+is assumed, not measured; velocity and acceleration depend on that assumption.
+
+The example sign and offset mappings are explicit placeholders. Validate the
+course dataset's clinical angle definitions against the model coordinates
+before interpreting inverse-dynamics torque. See the [course gait data
+workflow](docs/course_gait_data.md) for the data contract and claim boundary.
+
 ### Experiments and metrics
 
 | Experiment | Change | Question |
@@ -174,8 +206,9 @@ both mismatch scales from the `experiments` section of `default.yaml`.
 
 The `ament_python` package under `ros2/exo_control_ros` wraps the same
 `SyntheticGait`, `PlanarLegModel`, and controller classes used by the offline
-experiments. The ROS layer does not contain a second set of gait or dynamics
-equations.
+experiments. The ROS reference node currently remains synthetic; local course
+data are integrated first in the offline research workflow. The ROS layer does
+not contain a second set of dynamics equations.
 
 ```text
 gait_reference_node ── /exo/reference ──┬─> controller_node
@@ -339,7 +372,8 @@ workflow configuration is checked in, but no remote CI result is claimed.
 ## Repository layout
 
 ```text
-configs/                 YAML model and experiment settings
+configs/                 YAML model, gait-source, and experiment settings
+data/course/             Authorized course tables, attribution, and checksums
 src/exo_control/         dynamics, trajectory, control, simulation, evaluation, CLI
 experiments/             direct experiment entry scripts
 tests/                   unit and end-to-end tests
@@ -356,10 +390,11 @@ embedded/                portable C11 core, CTest, replay, and parity tools
 This repository may demonstrate transferable control, simulation, testing, and
 software-engineering skills associated with exoskeleton work, but it is not a
 release, derivative, or reproduction of an employer's system. The equations
-were implemented independently from public textbook formulations; every gait
-signal and numerical parameter here is synthetic or illustrative. No company
-source code, datasets, documents, tuned gains, device parameters, or validation
-claims are included.
+were implemented independently from public textbook formulations. Checked-in
+baseline gait signals and numerical parameters are synthetic or illustrative;
+the separately attributed course data are not employer data. No company source code,
+datasets, documents, tuned gains, device parameters, or validation claims are
+included.
 
 ## Limitations and safety
 
@@ -374,5 +409,7 @@ actuator without an independent safety engineering and validation process.
 
 ## License
 
-MIT. The license grants software rights but does not provide medical,
+Software: MIT. The course-provided raw tables have a separate
+[permission and attribution notice](data/course/TERMS.md); the MIT license
+does not relicense them. Software licensing does not provide medical,
 regulatory, hardware-safety, or fitness-for-purpose assurance.

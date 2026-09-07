@@ -1,0 +1,2 @@
+# Preserve the original, authorized tables byte-for-byte on every platform.
+data/course/raw/Comma_Separated_*_Data.txt -text whitespace=cr-at-eol

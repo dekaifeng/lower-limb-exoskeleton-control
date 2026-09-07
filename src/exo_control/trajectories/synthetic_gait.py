@@ -15,6 +15,9 @@ class GaitState:
     knee: float
     knee_velocity: float
     knee_acceleration: float
+    ankle: float = 0.0
+    ankle_velocity: float = 0.0
+    ankle_acceleration: float = 0.0
 
 
 class SyntheticGait:

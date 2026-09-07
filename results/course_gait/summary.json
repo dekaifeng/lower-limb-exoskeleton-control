@@ -1,0 +1,57 @@
+{
+  "source": "course_gait_data",
+  "source_sha256": {
+    "Comma_Separated_Hip_Data.txt": "3b6e59c81a400c2761b361f82243279eabcd60bd8919b0a638ccc729aa40d62a",
+    "Comma_Separated_Knee_Data.txt": "8a388c69e42cdae0f75b243f197448bb9a7afa4350ea4fede38de438d07675b9",
+    "Comma_Separated_Ankle_Data.txt": "78e978daf898d1cbeb87ec546c4f82588bff6ecb83604f7bc6b5d82d81eb73a5"
+  },
+  "subjects": 24,
+  "samples_per_cycle": 101,
+  "period_s": 1.2,
+  "period_basis": "assumed; raw tables provide normalized phase, not timestamps",
+  "coordinate_mapping_status": "user-specified; not anatomically validated here",
+  "derivative_peak_basis": "sampled at the original phase grid, not continuous extrema",
+  "validation_boundary": "kinematic reference fit, not measured dynamics or hardware",
+  "fourier_order": 8,
+  "joints": {
+    "hip": {
+      "angle_convention": {
+        "sign": 1.0,
+        "offset_deg": 0.0
+      },
+      "endpoint_gap_deg": -2.3233942190806047,
+      "mean_min_deg": -12.7753793746233,
+      "mean_max_deg": 35.425450245539345,
+      "mean_range_deg": 48.200829620162644,
+      "fourier_fit_rmse_deg": 0.20099067274219629,
+      "peak_abs_velocity_rad_s": 2.921585933334695,
+      "peak_abs_acceleration_rad_s2": 22.325408394900926
+    },
+    "knee": {
+      "angle_convention": {
+        "sign": 1.0,
+        "offset_deg": 0.0
+      },
+      "endpoint_gap_deg": -0.34625900412599186,
+      "mean_min_deg": 5.093749697009725,
+      "mean_max_deg": 60.268007990519216,
+      "mean_range_deg": 55.17425829350949,
+      "fourier_fit_rmse_deg": 0.15814014724176909,
+      "peak_abs_velocity_rad_s": 5.351232665108741,
+      "peak_abs_acceleration_rad_s2": 66.18354793207956
+    },
+    "ankle": {
+      "angle_convention": {
+        "sign": 1.0,
+        "offset_deg": 0.0
+      },
+      "endpoint_gap_deg": 0.46056147416432935,
+      "mean_min_deg": -39.85205693085989,
+      "mean_max_deg": -10.93289897839228,
+      "mean_range_deg": 28.919157952467607,
+      "fourier_fit_rmse_deg": 0.28926623797463225,
+      "peak_abs_velocity_rad_s": 4.1018801452056115,
+      "peak_abs_acceleration_rad_s2": 69.84780947481744
+    }
+  }
+}

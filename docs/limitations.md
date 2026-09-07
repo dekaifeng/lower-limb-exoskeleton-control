@@ -1,12 +1,18 @@
 # Limitations and safety boundary
 
-- The gait is an analytic Fourier-series reference, not motion-capture or
-  clinical data.
+- The checked-in results use an illustrative analytic Fourier-series reference.
+  A separate workflow fits course-provided subject gait angles, included with
+  Professor Kazerooni's permission. Their model-coordinate mappings still
+  require validation before inverse-dynamics interpretation. The 1.2 s period
+  is assumed; the tables provide normalized phase, not measured timing.
 - The leg is planar and rigid, with a prescribed hip and one simulated knee
   degree of freedom. It omits foot contact, actuator dynamics, delays,
   compliance, backlash, and three-dimensional motion.
 - The simulated human contribution is a simple impedance term and is not a
   neuromusculoskeletal model.
+- Population joint-angle curves do not provide ground-reaction forces,
+  center-of-pressure trajectories, subject-specific segment parameters, or
+  evidence from an exoskeleton worn by a participant.
 - Parameters are illustrative and have not been identified for a person or a
   physical exoskeleton.
 - The numerical experiments demonstrate behavior only inside this simulation;

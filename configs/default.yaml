@@ -6,6 +6,9 @@ simulation:
   initial_knee_offset: 0.08
   plant_parameter_scale: 1.0
 
+gait:
+  source: synthetic
+
 model:
   thigh_mass: 7.0
   shank_mass: 3.5

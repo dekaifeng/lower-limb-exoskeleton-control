@@ -1,0 +1,25 @@
+{
+  "source": "Professor Homayoon Kazerooni's Humanoid Design and Control course material",
+  "permission": {
+    "basis": "Repository maintainer confirms permission from Professor Kazerooni for use and public inclusion in this project",
+    "maintainer_confirmation_recorded": "2026-09-07",
+    "terms": "TERMS.md",
+    "standard_open_data_license": null
+  },
+  "format": {
+    "delimiter": ",",
+    "header": false,
+    "rows": 24,
+    "columns": 101,
+    "row_meaning": "subject cycle",
+    "column_meaning": "normalized gait phase, 0 through 100 percent inclusive",
+    "angle_unit": "degree",
+    "measured_stride_duration_s": null,
+    "model_coordinate_mapping_validated": false
+  },
+  "files": {
+    "Comma_Separated_Hip_Data.txt": "3b6e59c81a400c2761b361f82243279eabcd60bd8919b0a638ccc729aa40d62a",
+    "Comma_Separated_Knee_Data.txt": "8a388c69e42cdae0f75b243f197448bb9a7afa4350ea4fede38de438d07675b9",
+    "Comma_Separated_Ankle_Data.txt": "78e978daf898d1cbeb87ec546c4f82588bff6ecb83604f7bc6b5d82d81eb73a5"
+  }
+}

@@ -15,7 +15,7 @@ from exo_control.controllers.pd_controller import (
     PDController,
 )
 from exo_control.models.planar_leg import LegParameters, PlanarLegModel
-from exo_control.trajectories.synthetic_gait import SyntheticGait
+from exo_control.trajectories.factory import build_gait
 
 
 @dataclass(frozen=True)
@@ -25,6 +25,7 @@ class SimulationResult:
     time: NDArray[np.float64]
     hip: NDArray[np.float64]
     knee_reference: NDArray[np.float64]
+    ankle_reference: NDArray[np.float64]
     knee: NDArray[np.float64]
     knee_velocity: NDArray[np.float64]
     assistance_torque: NDArray[np.float64]
@@ -84,7 +85,7 @@ def run_simulation(
     if plant_parameter_scale is None:
         plant_parameter_scale = float(sim.get("plant_parameter_scale", 1.0))
     time = np.arange(0.0, duration + 0.5 * dt, dt)
-    gait = SyntheticGait(float(sim["gait_period"]))
+    gait = build_gait(config)
     plant = PlanarLegModel(parameters_from_config(config, plant_parameter_scale))
     controller = build_controller(controller_name, config, dt)
     rng = np.random.default_rng(int(sim["seed"] if seed is None else seed))
@@ -92,6 +93,7 @@ def run_simulation(
     count = time.size
     hip = np.empty(count)
     knee_ref = np.empty(count)
+    ankle_ref = np.empty(count)
     knee = np.empty(count)
     knee_velocity = np.empty(count)
     assistance = np.zeros(count)
@@ -109,7 +111,11 @@ def run_simulation(
 
     for index, current_time in enumerate(time):
         reference = gait.evaluate(float(current_time))
-        hip[index], knee_ref[index] = reference.hip, reference.knee
+        hip[index], knee_ref[index], ankle_ref[index] = (
+            reference.hip,
+            reference.knee,
+            reference.ankle,
+        )
         measured_q = knee[index] + (
             rng.normal(0.0, float(noise["angle_std"])) if noise_enabled else 0.0
         )
@@ -143,6 +149,7 @@ def run_simulation(
         time=time,
         hip=hip,
         knee_reference=knee_ref,
+        ankle_reference=ankle_ref,
         knee=knee,
         knee_velocity=knee_velocity,
         assistance_torque=assistance,
