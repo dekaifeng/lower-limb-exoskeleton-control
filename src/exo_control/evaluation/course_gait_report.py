@@ -39,7 +39,11 @@ def export_course_gait_report(gait: CourseGait, output: str | Path) -> dict[str,
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(
             ["phase_percent"]
-            + [field for joint in JOINT_FILENAMES for field in _joint_headers(joint, single_subject)]
+            + [
+                field
+                for joint in JOINT_FILENAMES
+                for field in _joint_headers(joint, single_subject)
+            ]
         )
         for index, phase in enumerate(phase_percent):
             row: list[float] = [float(phase)]
