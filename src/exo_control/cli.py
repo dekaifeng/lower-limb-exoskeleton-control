@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Sequence
 
 from exo_control.config import load_config
+from exo_control.evaluation.cohort_report import export_cohort_report
 from exo_control.evaluation.course_gait_report import export_course_gait_report
 from exo_control.evaluation.metrics import compute_metrics
 from exo_control.evaluation.plots import plot_tracking
@@ -38,17 +39,23 @@ def build_parser() -> argparse.ArgumentParser:
     )
     gait_summary.add_argument("--config", default="configs/course_gait.example.yaml")
     gait_summary.add_argument("--output", default="tmp/course-gait-analysis")
+    cohort = subparsers.add_parser("gait-cohort", help="inspect fits for every subject row")
+    cohort.add_argument("--config", default="configs/course_gait.example.yaml")
+    cohort.add_argument("--output", default="tmp/course-gait-cohort")
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     config = load_config(args.config)
-    if args.command == "gait-summary":
+    if args.command in {"gait-summary", "gait-cohort"}:
         gait = build_gait(config)
         if not isinstance(gait, CourseGait):
             raise ValueError("gait-summary requires gait.source: course_data")
-        summary = export_course_gait_report(gait, args.output)
+        report = (
+            export_cohort_report if args.command == "gait-cohort" else export_course_gait_report
+        )
+        summary = report(gait, args.output)
         print(json.dumps(summary, indent=2))
         return 0
     if args.command == "run":
