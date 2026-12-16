@@ -1,0 +1,316 @@
+{
+  "comparison": [
+    {
+      "regime": "nominal",
+      "controller": "pd",
+      "observer_bandwidth_rad_s": 0.0,
+      "knee_rmse_deg": 3.8695,
+      "peak_error_deg": 6.3002,
+      "peak_torque_nm": 3.3456,
+      "rms_torque_nm": 2.007,
+      "mechanical_work_j": 7.7571
+    },
+    {
+      "regime": "nominal",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 40.0,
+      "knee_rmse_deg": 1.6077,
+      "peak_error_deg": 4.5837,
+      "peak_torque_nm": 5.4824,
+      "rms_torque_nm": 3.1377,
+      "mechanical_work_j": 12.5219
+    },
+    {
+      "regime": "payload_plus_35",
+      "controller": "pd",
+      "observer_bandwidth_rad_s": 0.0,
+      "knee_rmse_deg": 5.0123,
+      "peak_error_deg": 8.2558,
+      "peak_torque_nm": 4.5431,
+      "rms_torque_nm": 2.6398,
+      "mechanical_work_j": 10.2639
+    },
+    {
+      "regime": "payload_plus_35",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 40.0,
+      "knee_rmse_deg": 1.6346,
+      "peak_error_deg": 4.5837,
+      "peak_torque_nm": 7.3299,
+      "rms_torque_nm": 4.233,
+      "mechanical_work_j": 16.6606
+    },
+    {
+      "regime": "external_push",
+      "controller": "pd",
+      "observer_bandwidth_rad_s": 0.0,
+      "knee_rmse_deg": 6.8267,
+      "peak_error_deg": 20.9855,
+      "peak_torque_nm": 14.082,
+      "rms_torque_nm": 3.8455,
+      "mechanical_work_j": 10.6391
+    },
+    {
+      "regime": "external_push",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 40.0,
+      "knee_rmse_deg": 2.4248,
+      "peak_error_deg": 8.9674,
+      "peak_torque_nm": 23.3086,
+      "rms_torque_nm": 5.7291,
+      "mechanical_work_j": 20.6945
+    },
+    {
+      "regime": "friction_5x",
+      "controller": "pd",
+      "observer_bandwidth_rad_s": 0.0,
+      "knee_rmse_deg": 3.7316,
+      "peak_error_deg": 5.9198,
+      "peak_torque_nm": 3.2906,
+      "rms_torque_nm": 1.9699,
+      "mechanical_work_j": 6.9462
+    },
+    {
+      "regime": "friction_5x",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 40.0,
+      "knee_rmse_deg": 1.7223,
+      "peak_error_deg": 4.5837,
+      "peak_torque_nm": 5.5726,
+      "rms_torque_nm": 3.1355,
+      "mechanical_work_j": 11.6091
+    },
+    {
+      "regime": "noisy_push",
+      "controller": "pd",
+      "observer_bandwidth_rad_s": 0.0,
+      "knee_rmse_deg": 6.8117,
+      "peak_error_deg": 20.9331,
+      "peak_torque_nm": 14.3948,
+      "rms_torque_nm": 3.8529,
+      "mechanical_work_j": 10.6536
+    },
+    {
+      "regime": "noisy_push",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 40.0,
+      "knee_rmse_deg": 2.361,
+      "peak_error_deg": 8.8043,
+      "peak_torque_nm": 23.4401,
+      "rms_torque_nm": 5.7375,
+      "mechanical_work_j": 20.6165
+    }
+  ],
+  "bandwidth_pareto": [
+    {
+      "regime": "nominal",
+      "controller": "pd",
+      "observer_bandwidth_rad_s": 0.0,
+      "knee_rmse_deg": 3.8695,
+      "peak_error_deg": 6.3002,
+      "peak_torque_nm": 3.3456,
+      "rms_torque_nm": 2.007,
+      "mechanical_work_j": 7.7571
+    },
+    {
+      "regime": "nominal",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 5.0,
+      "knee_rmse_deg": 1.1906,
+      "peak_error_deg": 4.5837,
+      "peak_torque_nm": 4.6699,
+      "rms_torque_nm": 2.961,
+      "mechanical_work_j": 11.4571
+    },
+    {
+      "regime": "nominal",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 10.0,
+      "knee_rmse_deg": 1.2014,
+      "peak_error_deg": 4.5837,
+      "peak_torque_nm": 5.0241,
+      "rms_torque_nm": 3.0495,
+      "mechanical_work_j": 11.6465
+    },
+    {
+      "regime": "nominal",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 20.0,
+      "knee_rmse_deg": 1.4265,
+      "peak_error_deg": 4.5837,
+      "peak_torque_nm": 5.3325,
+      "rms_torque_nm": 3.1102,
+      "mechanical_work_j": 12.0628
+    },
+    {
+      "regime": "nominal",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 40.0,
+      "knee_rmse_deg": 1.6077,
+      "peak_error_deg": 4.5837,
+      "peak_torque_nm": 5.4824,
+      "rms_torque_nm": 3.1377,
+      "mechanical_work_j": 12.5219
+    },
+    {
+      "regime": "nominal",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 60.0,
+      "knee_rmse_deg": 1.6723,
+      "peak_error_deg": 4.5837,
+      "peak_torque_nm": 5.518,
+      "rms_torque_nm": 3.1431,
+      "mechanical_work_j": 12.7254
+    },
+    {
+      "regime": "nominal",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 80.0,
+      "knee_rmse_deg": 1.7047,
+      "peak_error_deg": 4.5837,
+      "peak_torque_nm": 5.5309,
+      "rms_torque_nm": 3.1445,
+      "mechanical_work_j": 12.834
+    },
+    {
+      "regime": "payload_plus_35",
+      "controller": "pd",
+      "observer_bandwidth_rad_s": 0.0,
+      "knee_rmse_deg": 5.0123,
+      "peak_error_deg": 8.2558,
+      "peak_torque_nm": 4.5431,
+      "rms_torque_nm": 2.6398,
+      "mechanical_work_j": 10.2639
+    },
+    {
+      "regime": "payload_plus_35",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 5.0,
+      "knee_rmse_deg": 1.6196,
+      "peak_error_deg": 4.5837,
+      "peak_torque_nm": 6.4087,
+      "rms_torque_nm": 4.0022,
+      "mechanical_work_j": 15.0374
+    },
+    {
+      "regime": "payload_plus_35",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 10.0,
+      "knee_rmse_deg": 1.4493,
+      "peak_error_deg": 4.5837,
+      "peak_torque_nm": 6.8471,
+      "rms_torque_nm": 4.1279,
+      "mechanical_work_j": 15.0682
+    },
+    {
+      "regime": "payload_plus_35",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 20.0,
+      "knee_rmse_deg": 1.5226,
+      "peak_error_deg": 4.5837,
+      "peak_torque_nm": 7.2043,
+      "rms_torque_nm": 4.2075,
+      "mechanical_work_j": 15.7345
+    },
+    {
+      "regime": "payload_plus_35",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 40.0,
+      "knee_rmse_deg": 1.6346,
+      "peak_error_deg": 4.5837,
+      "peak_torque_nm": 7.3299,
+      "rms_torque_nm": 4.233,
+      "mechanical_work_j": 16.6606
+    },
+    {
+      "regime": "payload_plus_35",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 60.0,
+      "knee_rmse_deg": 1.6831,
+      "peak_error_deg": 4.5837,
+      "peak_torque_nm": 7.3404,
+      "rms_torque_nm": 4.2334,
+      "mechanical_work_j": 17.0678
+    },
+    {
+      "regime": "payload_plus_35",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 80.0,
+      "knee_rmse_deg": 1.7096,
+      "peak_error_deg": 4.5837,
+      "peak_torque_nm": 7.3376,
+      "rms_torque_nm": 4.2313,
+      "mechanical_work_j": 17.2802
+    },
+    {
+      "regime": "external_push",
+      "controller": "pd",
+      "observer_bandwidth_rad_s": 0.0,
+      "knee_rmse_deg": 6.8267,
+      "peak_error_deg": 20.9855,
+      "peak_torque_nm": 14.082,
+      "rms_torque_nm": 3.8455,
+      "mechanical_work_j": 10.6391
+    },
+    {
+      "regime": "external_push",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 5.0,
+      "knee_rmse_deg": 3.4046,
+      "peak_error_deg": 12.1225,
+      "peak_torque_nm": 16.9441,
+      "rms_torque_nm": 5.2791,
+      "mechanical_work_j": 18.5044
+    },
+    {
+      "regime": "external_push",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 10.0,
+      "knee_rmse_deg": 2.856,
+      "peak_error_deg": 10.4088,
+      "peak_torque_nm": 18.094,
+      "rms_torque_nm": 5.4919,
+      "mechanical_work_j": 19.376
+    },
+    {
+      "regime": "external_push",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 20.0,
+      "knee_rmse_deg": 2.5102,
+      "peak_error_deg": 9.3108,
+      "peak_torque_nm": 20.7662,
+      "rms_torque_nm": 5.6564,
+      "mechanical_work_j": 20.1696
+    },
+    {
+      "regime": "external_push",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 40.0,
+      "knee_rmse_deg": 2.4248,
+      "peak_error_deg": 8.9674,
+      "peak_torque_nm": 23.3086,
+      "rms_torque_nm": 5.7291,
+      "mechanical_work_j": 20.6945
+    },
+    {
+      "regime": "external_push",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 60.0,
+      "knee_rmse_deg": 2.429,
+      "peak_error_deg": 8.8405,
+      "peak_torque_nm": 23.6967,
+      "rms_torque_nm": 5.7393,
+      "mechanical_work_j": 20.8213
+    },
+    {
+      "regime": "external_push",
+      "controller": "dob_pd",
+      "observer_bandwidth_rad_s": 80.0,
+      "knee_rmse_deg": 2.4413,
+      "peak_error_deg": 8.7965,
+      "peak_torque_nm": 23.8109,
+      "rms_torque_nm": 5.7399,
+      "mechanical_work_j": 20.8775
+    }
+  ]
+}

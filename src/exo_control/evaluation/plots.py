@@ -17,6 +17,7 @@ STYLE = {
     "none": ("No assistance", "#6b7280"),
     "pd": ("PD / impedance", "#2563eb"),
     "inverse_dynamics": ("Feedforward + PD", "#dc2626"),
+    "dob_pd": ("DOB-PD", "#059669"),
 }
 
 

@@ -8,6 +8,7 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
+from exo_control.controllers.dob_controller import DisturbanceObserverController
 from exo_control.controllers.inverse_dynamics import InverseDynamicsController
 from exo_control.controllers.pd_controller import (
     ControlLimits,
@@ -65,6 +66,18 @@ def build_controller(name: str, config: dict[str, Any], dt: float) -> PDControll
             dt,
             nominal_model,
             float(values.get("feedforward_scale", 1.0)),
+        )
+    if normalized in {"dob", "dob_pd", "dob_impedance"}:
+        nominal_model = PlanarLegModel(parameters_from_config(config))
+        nominal_inertia = float(nominal_model.mass_matrix([0.0, 0.0])[1, 1])
+        return DisturbanceObserverController(
+            float(values["kp"]),
+            float(values["kd"]),
+            limits,
+            dt,
+            nominal_inertia=nominal_inertia,
+            observer_bandwidth=float(values.get("observer_bandwidth", 40.0)),
+            compensation_gain=float(values.get("compensation_gain", 1.0)),
         )
     raise ValueError(f"unknown controller: {name}")
 

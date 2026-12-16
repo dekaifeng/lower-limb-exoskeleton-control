@@ -26,6 +26,39 @@ After the external torque pulse, PD recovers in 0.256 s and feedforward + PD in 
 
 Additional artifacts: [complete metrics](results/metrics.csv), [disturbance response](results/figures/disturbance_tracking.png), [controller metrics](results/figures/controller_metrics.png), and [parameter robustness](results/figures/parameter_robustness.png).
 
+### Disturbance-Observer-Augmented PD (DOB-PD)
+
+`DisturbanceObserverController` (`src/exo_control/controllers/dob_controller.py`) augments the baseline PD/impedance controller with a discrete-time generalized-momentum disturbance observer driven by nominal knee inertia $I_{\text{nom}}$ and the actual limited applied torque:
+
+$$
+\hat{d}_k = \omega_o \left(I_{\text{nom}}\dot{q}_k - \int_0^{t_k} (\tau_{\text{applied}} + \hat{d})\,dt\right), \qquad \tau_{\text{req}, k} = K_p(q_d - q) + K_d(\dot{q}_d - \dot{q}) - \hat{d}_k.
+$$
+
+Because it avoids numerical acceleration differentiation and feeds back the saturated, slew-limited torque $\tau_{\text{applied}}$, it rejects unmodeled coupling, inertia mismatch, viscous friction, and external pushes while preserving actuator saturation (35 N·m) and slew-rate (300 N·m/s) limits without windup.
+
+![DOB-PD robustness and mechanical-work comparison](results/dob_robustness_comparison.png)
+
+Measured across five perturbation regimes (`configs/default.yaml`, $\omega_o = 40\text{ rad/s}$):
+
+| Regime | Controller | Knee RMSE (deg) | Peak Error (deg) | Peak Torque (N·m) | RMS Torque (N·m) | Mechanical Work (J) |
+|---|---|---:|---:|---:|---:|---:|
+| Nominal | PD / impedance | 3.87 | 6.30 | 3.35 | 2.01 | 7.76 |
+| Nominal | **DOB-PD** | **1.61** | **4.58** | 5.48 | 3.14 | 12.52 |
+| Payload +35% | PD / impedance | 5.01 | 8.26 | 4.54 | 2.64 | 10.26 |
+| Payload +35% | **DOB-PD** | **1.63** | **4.58** | 7.33 | 4.23 | 16.66 |
+| External push (-15 N·m, 0.4 s) | PD / impedance | 6.83 | 20.99 | 14.08 | 3.85 | 10.64 |
+| External push (-15 N·m, 0.4 s) | **DOB-PD** | **2.42** | **8.97** | 23.31 | 5.73 | 20.69 |
+| Friction 5× | PD / impedance | 3.73 | 5.92 | 3.29 | 1.97 | 6.95 |
+| Friction 5× | **DOB-PD** | **1.72** | **4.58** | 5.57 | 3.14 | 11.61 |
+| Noisy push | PD / impedance | 6.81 | 20.93 | 14.39 | 3.85 | 10.65 |
+| Noisy push | **DOB-PD** | **2.36** | **8.80** | 23.44 | 5.74 | 20.62 |
+
+DOB-PD cuts knee tracking RMSE by 54%–67% across all regimes (and reduces peak error under the -15 N·m push from 20.99 deg to 8.97 deg) at the expected cost of higher peak/RMS assistance torque and mechanical work, with a Pareto knee around $\omega_o \in [10, 40]\text{ rad/s}$ before measurement-filter phase lag begins to erode further gains. Reproduce the benchmark, JSON/CSV summaries, and figure with:
+
+```bash
+python -m exo_control.evaluation.dob_benchmark
+```
+
 ## Architecture and Dynamics
 
 ```text
