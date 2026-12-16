@@ -1,4 +1,4 @@
-"""Export auditable statistics and fit diagnostics for course gait data."""
+"""Export summary statistics and fit diagnostics for course gait data."""
 
 from __future__ import annotations
 

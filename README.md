@@ -1,65 +1,18 @@
 # Lower-Limb Exoskeleton Knee-Assistance Control
 
-## Project timeline and provenance
+A knee-assistance control prototype for a planar lower-limb exoskeleton, combining a two-link rigid-body Python simulator, a ROS 2 Humble node graph, and an allocation-free ISO C11 control core.
 
-| Milestone | Date | Scope |
-|---|---|---|
-| Engineering experience | Jan–Mar 2025 | During my algorithm internship, I worked on knee-assistance control, dynamics/D–H torque compensation, embedded C/STM32 gait tracking, and ROS sensor processing. |
-| Public implementation and extension | Aug 2026 | I independently rewrote and extended that work as this Python/ROS 2/C11 repository, using public formulations and synthetic gait inputs. |
+The benchmark compares three assistance modes — no assistance, PD/impedance feedback, and nominal inverse-dynamics feedforward plus PD — under model-parameter mismatch, sensor noise, and external knee torque disturbances.
 
-The repository preserves the technical direction of my internship work while keeping the public implementation independent: it contains no employer source code, data, parameters, documents, or other company IP.
+![Lower-limb exoskeleton control comparison](docs/assets/exoskeleton-control-demo.gif)
 
-A reproducible lower-limb exoskeleton knee-assistance control prototype with
-planar dynamics, feedforward compensation, impedance control, ROS 2 Humble
-integration, and a portable C11 control core.
+*Steady-state gait cycle comparing no assistance, PD/impedance feedback, and inverse-dynamics feedforward plus PD against the dashed reference trajectory.*
 
-> **My contribution and validation boundary:** I implemented the two-link
-> dynamics, controllers and safeguards, deterministic experiments, ROS 2 Humble
-> node graph, portable C11 controller, pytest/CTest coverage, and Python/C
-> numerical-parity checks in this public version. Controller validation uses
-> synthetic inputs and software simulation. A separate course-data workflow
-> includes joint-angle tables with Professor Kazerooni's permission;
-> physical-device, clinical, and safety-critical validation remain outside scope.
-
-The project asks one focused question: does nominal dynamics compensation
-improve knee trajectory tracking when the simulation includes model error,
-sensor noise, and an external torque disturbance?
-
-## What is implemented
-
-- Standard sagittal-plane two-link rigid-body dynamics with inertia,
-  Coriolis/centrifugal, gravity, and viscous-friction terms.
-- A known analytic hip trajectory and a dynamically simulated knee.
-- An explicitly synthetic Fourier-series gait reference, plus an optional
-  loader and periodic fitting workflow for population hip, knee, and ankle data.
-- No-assistance, PD/impedance, and inverse-dynamics feedforward plus PD cases.
-- Torque saturation, slew-rate limiting, and low-pass measurement filtering.
-- Nominal, ±20% mass/inertia mismatch, noisy-sensor, and impulse-like external
-  disturbance experiments.
-- CSV time histories, summary metrics, reproducible PNG figures, and pytest
-  coverage of dynamics, safeguards, determinism, and end-to-end execution.
-- ROS 2 Humble nodes for synthetic gait publication, fixed-step plant
-  simulation, assistance control, and CSV logging.
-- Portable ISO C11 controller core, host CSV replay, CTest coverage, and
-  automatic float-C versus double-Python numerical parity checks.
-
-STM32 peripheral integration and real-hardware deployment remain future work.
-
-## Simulation demo
-
-![Synthetic lower-limb exoskeleton control comparison](docs/assets/exoskeleton-control-demo.gif)
-
-The dashed pose is the synthetic reference. The three colored legs show no
-assistance, PD/impedance feedback, and inverse-dynamics feedforward plus PD over
-one steady-state gait cycle. The animation is generated from the same nominal
-simulation used by the quantitative evaluation below.
-
-## Key simulation result
+## Key Results
 
 ![Nominal knee tracking comparison](results/figures/nominal_tracking.png)
 
-For the checked-in synthetic configuration, nominal inverse-dynamics
-feedforward plus PD reduces knee tracking error under every simulated scenario:
+Across all five simulated scenarios (`configs/default.yaml`), adding nominal inverse-dynamics feedforward to PD feedback reduces knee tracking RMSE:
 
 | Scenario | No assistance RMSE | PD RMSE | Feedforward + PD RMSE |
 |---|---:|---:|---:|
@@ -69,62 +22,47 @@ feedforward plus PD reduces knee tracking error under every simulated scenario:
 | Sensor noise | 10.99 deg | 3.86 deg | **0.70 deg** |
 | External disturbance | 14.48 deg | 4.93 deg | **2.38 deg** |
 
-After the configured disturbance, PD recovers in 0.256 s and feedforward + PD
-in 0.192 s. Nominal RMS assistance increases from 2.01 N·m to 3.00 N·m, so this
-is a tracking-versus-effort tradeoff, not a universal superiority claim. See
-the [complete metrics](results/metrics.csv),
-[disturbance response](results/figures/disturbance_tracking.png),
-[controller metrics](results/figures/controller_metrics.png), and
-[parameter robustness](results/figures/parameter_robustness.png).
+After the external torque pulse, PD recovers in 0.256 s and feedforward + PD in 0.192 s. Nominal RMS assistance torque increases from 2.01 N·m (PD) to 3.00 N·m (feedforward + PD), reflecting the tracking-versus-effort tradeoff.
 
-## System architecture
+Additional artifacts: [complete metrics](results/metrics.csv), [disturbance response](results/figures/disturbance_tracking.png), [controller metrics](results/figures/controller_metrics.png), and [parameter robustness](results/figures/parameter_robustness.png).
+
+## Architecture and Dynamics
 
 ```text
-Synthetic or locally fitted gait ──> hip q/dq/ddq ────────────┐
-                              └─> knee reference ─> controller ├─> prescribed-hip leg plant
-Sensor noise ────────────────> filter ─────────┘             │
+Gait reference ──────────────> hip q/dq/ddq ─────────────────┐
+                      └──────> knee reference ─> controller  ├─> prescribed-hip leg plant
+Sensor noise ───────> filter ──────────────────┘             │
 External disturbance ────────────────────────────────────────┤
 Simulated human impedance ───────────────────────────────────┘
 ```
 
-The controller estimates torque using nominal parameters. The robustness test
-changes only plant masses and inertias, preserving a genuine model mismatch.
+The plant models a sagittal-plane two-link rigid leg with viscous joint friction:
 
-## Python simulation
+$$
+M(q)\ddot q + C(q,\dot q)\dot q + G(q) + F(\dot q) = \tau_{\text{human}} + \tau_{\text{exo}} + \tau_{\text{disturbance}}.
+$$
 
-### Dynamics and controllers
+The hip trajectory is prescribed analytically and the knee row is integrated with semi-implicit Euler. Feedback assistance uses
 
-The full model is
+$$
+\tau_{\text{exo}} = K_p(q_d - q) + K_d(\dot q_d - \dot q),
+$$
 
-\[
-M(q)\ddot q+C(q,\dot q)\dot q+G(q)+F(\dot q)
-=\tau_{human}+\tau_{exo}+\tau_{disturbance}.
-\]
+with optional nominal inverse-dynamics feedforward evaluated along the reference trajectory. In parameter-mismatch runs, only the plant masses and inertias are perturbed (±20%) while the controller retains nominal parameters. Every active controller applies an exponential measurement filter, symmetric torque saturation (35 N·m), and a per-step slew-rate limit (300 N·m/s).
 
-The hip state is prescribed, and the knee row is integrated numerically. The
-feedback condition uses
+See [docs/dynamics.md](docs/dynamics.md) and [docs/controller_design.md](docs/controller_design.md) for equations and conventions.
 
-\[
-\tau_{exo}=K_p(q_d-q)+K_d(\dot q_d-\dot q),
-\]
+## Quick Start (Python Simulation)
 
-while the model-based condition adds the nominal knee inverse-dynamics torque
-evaluated along the desired trajectory. See [the dynamics derivation](docs/dynamics.md)
-and [controller design](docs/controller_design.md) for conventions and details.
-
-### Install and run
-
-The target environment is Ubuntu 22.04 and Python 3.10. The pure Python
-simulation does not require ROS 2.
+Tested on Ubuntu 22.04 with Python 3.10. The Python simulation does not require ROS 2 or CMake.
 
 ```bash
 python3.10 -m venv .venv
 source .venv/bin/activate
-python -m pip install --upgrade pip
 python -m pip install -e ".[dev]"
 ```
 
-Run one controller:
+Run a single controller:
 
 ```bash
 python -m exo_control.cli run \
@@ -133,33 +71,25 @@ python -m exo_control.cli run \
   --output results/single_run
 ```
 
-Run the complete reproducible experiment matrix:
+Run the full five-scenario comparison matrix:
 
 ```bash
 python -m exo_control.cli compare \
   --config configs/default.yaml \
-  --output results/
+  --output tmp/reproduction-results/
 ```
 
-Regenerate the README animation:
+Regenerate the demo animation:
 
 ```bash
 PYTHONPATH=src:. python scripts/generate_demo_gif.py
 ```
 
-The equivalent installed command is `exo-control`. All model, controller,
-noise, disturbance, seed, and integration settings live in YAML rather than in
-experiment scripts. `configs/noisy_sensor.yaml` is a directly runnable noisy
-case, while the comparison command programmatically applies the two explicit
-±20% plant perturbations from the nominal parameter set.
+The installed CLI entry point is `exo-control`. Model parameters, controller gains, noise, disturbance, seed, and integration settings are configured in YAML (`configs/default.yaml`, `configs/noisy_sensor.yaml`, `configs/parameter_mismatch.yaml`).
 
-### Authorized course gait data
+### Course Gait Dataset Workflow
 
-Three course-provided hip, knee, and ankle tables (24 subjects × 101 normalized
-phase samples per joint) are included under `data/course/raw/` with Professor
-Homayoon Kazerooni's permission, as confirmed by the maintainer on 2026-09-07.
-See the [source, permission record, and checksums](data/course/README.md).
-No additional download is needed after cloning. Run:
+Three course-provided hip, knee, and ankle angle tables (24 subjects × 101 normalized gait-cycle samples) are included under `data/course/raw/` with Professor Homayoon Kazerooni's permission (see [data/course/README.md](data/course/README.md)).
 
 ```bash
 python -m exo_control.cli gait-summary \
@@ -167,48 +97,11 @@ python -m exo_control.cli gait-summary \
   --output tmp/course-gait-analysis
 ```
 
-This computes the population mean and standard deviation, fits a periodic
-Fourier series, differentiates the series analytically, and exports JSON, CSV,
-and a visual fit diagnostic. The same configuration can drive `run` or
-`compare`. Hip, knee, and ankle are all fitted, while the current plant still
-uses prescribed hip motion and simulates only the knee.
+This computes the across-subject mean and standard deviation, fits an order-8 periodic Fourier series with analytic velocity and acceleration derivatives, and exports JSON, CSV, and a fit diagnostic plot (see [results/course_gait/summary.json](results/course_gait/summary.json) and [results/course_gait/mean_gait_and_fit.png](results/course_gait/mean_gait_and_fit.png)). The same YAML config can be passed to `run` or `compare`. Note that the 1.2 s cycle period is assumed (the tables store normalized phase) and the identity sign/offset mappings in `configs/course_gait.example.yaml` are placeholders; see [docs/course_gait_data.md](docs/course_gait_data.md).
 
-The [checked-in data inspection](results/course_gait/summary.json) and
-[fit plot](results/course_gait/mean_gait_and_fit.png) document this new data path.
-They do not replace the synthetic controller benchmark above. The 1.2 s period
-is assumed, not measured; velocity and acceleration depend on that assumption.
+## ROS 2 Humble Integration
 
-The example sign and offset mappings are explicit placeholders. Validate the
-course dataset's clinical angle definitions against the model coordinates
-before interpreting inverse-dynamics torque. See the [course gait data
-workflow](docs/course_gait_data.md) for the data contract and claim boundary.
-
-### Experiments and metrics
-
-| Experiment | Change | Question |
-|---|---|---|
-| Nominal tracking | Nominal model, clean sensing | Does each controller track the synthetic gait? |
-| Parameter mismatch | Plant mass and inertia at 80% and 120% | Does nominal feedforward remain useful? |
-| Sensor noise | Seeded angle and velocity noise | Does filtering keep torque and tracking bounded? |
-| External disturbance | Short, configured knee torque pulse | How large is the error and how quickly does it recover? |
-
-Each run reports knee-angle RMSE, MAE, maximum absolute error, peak assistance
-torque, RMS assistance torque, and disturbance recovery time. Recovery requires
-the error to remain within the configured band for the configured dwell time.
-
-The numerical outputs are simulation evidence, not experimental evidence from
-a person or physical exoskeleton. Review `results/metrics.csv` together with the
-configured assumptions before drawing conclusions. The dedicated
-`parameter_mismatch.yaml` runs a +20% single case; the full comparison reads
-both mismatch scales from the `experiments` section of `default.yaml`.
-
-## ROS 2 Humble integration
-
-The `ament_python` package under `ros2/exo_control_ros` wraps the same
-`SyntheticGait`, `PlanarLegModel`, and controller classes used by the offline
-experiments. The ROS reference node currently remains synthetic; local course
-data are integrated first in the offline research workflow. The ROS layer does
-not contain a second set of dynamics equations.
+`ros2/exo_control_ros` is an `ament_python` package wrapping the core `SyntheticGait`, `PlanarLegModel`, and controller classes in four nodes using standard ROS 2 messages:
 
 ```text
 gait_reference_node ── /exo/reference ──┬─> controller_node
@@ -226,80 +119,37 @@ gait_reference_node ── /exo/reference ──┬─> controller_node
 | `gait_reference_node` | — | `/exo/reference` (`JointTrajectoryPoint`) |
 | `controller_node` | `/exo/reference`, `/exo/joint_states` | `/exo/assistance_torque` (`Float64`) |
 | `plant_simulator_node` | `/exo/reference`, `/exo/assistance_torque` | `/exo/joint_states` (`JointState`), `/exo/human_torque`, `/exo/disturbance_torque` |
-| `data_logger_node` | All five topics | CSV file |
+| `data_logger_node` | All five topics | CSV file (`results/ros2/`) |
 
-Build and launch on Ubuntu 22.04 with ROS 2 Humble:
+Build, launch, and test on Ubuntu 22.04 with ROS 2 Humble:
 
 ```bash
 source /opt/ros/humble/setup.bash
 python -m pip install -e .
 colcon build --base-paths ros2 --symlink-install
 source install/setup.bash
+
 ros2 launch exo_control_ros simulation.launch.py \
   controller:=inverse_dynamics \
   duration:=4.8 \
   publish_rate:=500.0 \
   output_path:=results/ros2/nominal_inverse_dynamics.csv
-```
 
-Run the package tests after building:
-
-```bash
 colcon test --base-paths ros2
 colcon test-result --verbose
 ```
 
-While a longer run is active, inspect the graph and standard messages with:
+Parameters for nominal, parameter-mismatch, sensor-noise, and disturbance runs live in `ros2/exo_control_ros/config/default.yaml`. See [ros2/README.md](ros2/README.md) for details.
 
-```bash
-ros2 topic list
-ros2 topic echo /exo/reference --once
-ros2 topic echo /exo/joint_states --once
-ros2 topic echo /exo/assistance_torque --once
-```
+## Embedded C11 Control Core
 
-The logger creates parent directories and writes elapsed time, reference and
-actual knee angles, knee velocity, assistance torque, simulated human torque,
-and disturbance torque. Its default output is under `results/ros2/`; it never
-modifies the offline `results/metrics.csv`. When the fixed-duration plant exits,
-the launch file shuts down the other processes and the logger flushes its CSV.
-
-ROS parameters in `ros2/exo_control_ros/config/default.yaml` provide nominal,
-parameter-mismatch, sensor-noise, and disturbance entry points. Select
-`none`, `pd`, or `inverse_dynamics` with the launch `controller` argument.
-
-This remains a **synthetic ROS 2 simulation**. It does not use Gazebo, connect
-to an exoskeleton or STM32, contain clinical or company data, run with real-time
-safety guarantees, or represent laboratory hardware measurements. Asynchronous
-ROS timer and subscription scheduling can produce small differences from the
-single-process fixed-order offline simulator.
-
-## Embedded C implementation
-
-`embedded/` provides a portable, allocation-free C11 controller core using
-single-precision `float`, representative of a future STM32 numerical path. It
-implements the same three modes, measurement filter, torque saturation,
-slew-rate limit, initialization, reset, and validity checks as the Python
-reference. The core library contains no Python, ROS, Linux-specific calls,
-file I/O, dynamic allocation, HAL, or FreeRTOS dependency.
+`embedded/` implements the same three control modes, measurement filter, torque saturation, slew-rate limiter, and fault/input checks in single-precision ISO C11 with no dynamic allocation, file I/O, or OS/HAL dependencies:
 
 ```text
-Reference + Measurement
-        ↓
-Input validation
-        ↓
-Measurement filter
-        ↓
-PD feedback + optional inverse dynamics
-        ↓
-Torque saturation
-        ↓
-Slew-rate limiter
-        ↓
-Assistance torque
+Reference + Measurement -> Input validation -> Measurement filter -> PD + optional ID -> Saturation -> Slew limit -> Torque
 ```
 
-Build and run the dependency-free host tests on Ubuntu 22.04:
+Build and run host tests (GCC / CMake / CTest):
 
 ```bash
 cmake -S embedded -B embedded/build -DCMAKE_BUILD_TYPE=Release
@@ -307,49 +157,32 @@ cmake --build embedded/build --parallel
 ctest --test-dir embedded/build --output-on-failure
 ```
 
-Run the deterministic Python/C comparison:
+Check float-C vs. double-Python numerical parity and replay CSV inputs:
 
 ```bash
 PYTHONPATH=src:. python embedded/tools/compare_with_python.py \
   --library embedded/build/libexo_control.so \
   --output results/embedded/parity_metrics.csv
-```
 
-Host validation with GCC 11.4.0 and the default configuration produced:
-
-| Mode | Maximum difference | Mean difference | RMS difference |
-|---|---:|---:|---:|
-| None | 0 N·m | 0 N·m | 0 N·m |
-| PD | 1.50×10⁻⁵ N·m | 1.46×10⁻⁶ N·m | 3.45×10⁻⁶ N·m |
-| Inverse dynamics + PD | 1.54×10⁻⁵ N·m | 1.50×10⁻⁶ N·m | 3.46×10⁻⁶ N·m |
-
-The parity sequence covers nominal unsaturated operation, inverse-dynamics
-feedforward, startup and reset, filtering, 35 N·m saturation, and the 0.6 N·m
-per-step rate limit. Differences are expected because C uses `float` while the
-Python reference uses NumPy/Python double precision.
-
-Replay a stable input CSV through the host utility:
-
-```bash
 embedded/build/replay_controller \
   --controller inverse_dynamics \
   --input embedded/testdata/reference_input.csv \
   --output results/embedded/inverse_dynamics_output.csv
 ```
 
-This is host-side portability validation only. The code has not been deployed
-to an STM32, connected to a real exoskeleton, integrated with sensors or an
-actuator, measured for worst-case execution time, or assessed for hard
-real-time, functional-safety, or medical-device requirements. See the
-[embedded README](embedded/README.md) for the API, CSV schema, and safety
-boundary.
+Host parity results (GCC 11.4.0, default config, covering unsaturated tracking, reset, 35 N·m saturation, and 0.6 N·m/step slew limiting):
+
+| Mode | Max diff | Mean diff | RMS diff |
+|---|---:|---:|---:|
+| None | 0 N·m | 0 N·m | 0 N·m |
+| PD | 1.50×10⁻⁵ N·m | 1.46×10⁻⁶ N·m | 3.45×10⁻⁶ N·m |
+| Inverse dynamics + PD | 1.54×10⁻⁵ N·m | 1.50×10⁻⁶ N·m | 3.46×10⁻⁶ N·m |
+
+See [embedded/README.md](embedded/README.md) for the C API and replay CSV schema.
 
 ## Verification
 
-Install the Python development dependencies first. The embedded check also
-requires CMake, GCC, and CTest; the ROS check requires ROS 2 Humble and colcon.
-The scripts do not install software, access the network, or modify system
-configuration.
+Offline verification scripts cover each layer independently:
 
 ```bash
 ./scripts/verify_python.sh
@@ -357,59 +190,25 @@ configuration.
 ./scripts/verify_ros2.sh
 ```
 
-To reproduce the complete Python experiment matrix without overwriting the
-checked-in release snapshot:
-
-```bash
-python -m exo_control.cli compare \
-  --config configs/default.yaml \
-  --output tmp/reproduction-results/
-```
-
-GitHub Actions defines separate Python, ROS 2 Humble, and embedded C jobs. The
-workflow configuration is checked in, but no remote CI result is claimed.
-
-## Repository layout
+## Repository Layout
 
 ```text
 configs/                 YAML model, gait-source, and experiment settings
-data/course/             Authorized course tables, attribution, and checksums
-src/exo_control/         dynamics, trajectory, control, simulation, evaluation, CLI
-experiments/             direct experiment entry scripts
-tests/                   unit and end-to-end tests
-scripts/                 offline verification entry points
-docs/                    equations, controller rationale, and limitations
-results/                 generated CSV and PNG artifacts
-ros2/exo_control_ros/    ROS 2 Humble ament_python integration
-embedded/                portable C11 core, CTest, replay, and parity tools
-.github/workflows/       Ubuntu CI
+data/course/             Course gait tables, attribution, and checksums
+src/exo_control/         Dynamics, trajectories, controllers, simulator, metrics, CLI
+experiments/             Direct experiment runner scripts
+tests/                   Unit, simulation, course-gait, and C-parity tests
+scripts/                 Verification and demo GIF generation scripts
+docs/                    Dynamics derivation, controller notes, data workflow, limitations
+results/                 Checked-in metrics, figures, and parity snapshots
+ros2/exo_control_ros/    ROS 2 Humble ament_python package
+embedded/                Portable C11 control core, CTest suite, replay and parity tools
 ```
 
-## Relationship to prior internship experience
+## Limitations
 
-This repository may demonstrate transferable control, simulation, testing, and
-software-engineering skills associated with exoskeleton work, but it is not a
-release, derivative, or reproduction of an employer's system. The equations
-were implemented independently from public textbook formulations. Checked-in
-baseline gait signals and numerical parameters are synthetic or illustrative;
-the separately attributed course data are not employer data. No company source code,
-datasets, documents, tuned gains, device parameters, or validation claims are
-included.
-
-## Limitations and safety
-
-The model omits contact dynamics, actuator and communication delays,
-three-dimensional motion, human biomechanics, uncertainty identification, and
-formal stability guarantees. The simulated human torque is only a simple
-impedance term. Nothing has been validated on hardware or with human subjects.
-
-Read the full [limitations and safety boundary](docs/limitations.md) before
-reuse. Do not deploy this controller to a person, medical device, or physical
-actuator without an independent safety engineering and validation process.
+This is a software simulation prototype using synthetic baseline parameters and a simplified planar rigid-body model (prescribed hip, single dynamic knee, impedance-based human torque). It omits ground contact, actuator dynamics, communication delays, 3D motion, and hardware-in-the-loop or STM32 peripheral integration. See [docs/limitations.md](docs/limitations.md) for the full scope.
 
 ## License
 
-Software: MIT. The course-provided raw tables have a separate
-[permission and attribution notice](data/course/TERMS.md); the MIT license
-does not relicense them. Software licensing does not provide medical,
-regulatory, hardware-safety, or fitness-for-purpose assurance.
+Code is released under the [MIT License](LICENSE). The course-provided gait tables in `data/course/raw/` are subject to their separate attribution and permission notice in [data/course/TERMS.md](data/course/TERMS.md).

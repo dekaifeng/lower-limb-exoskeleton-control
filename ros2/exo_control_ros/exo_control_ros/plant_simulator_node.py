@@ -81,7 +81,7 @@ class PlantSimulatorNode(Node):
 
     def _torque_callback(self, message: Float64) -> None:
         if math.isfinite(message.data):
-            self._assistance = float(message.data)
+            self._assistance = message.data
         else:
             self.get_logger().warning("Ignored non-finite assistance torque")
 
@@ -123,8 +123,8 @@ class PlantSimulatorNode(Node):
             measured_velocity,
         )
         self._joint_publisher.publish(joint_state)
-        self._human_publisher.publish(Float64(data=float(human)))
-        self._disturbance_publisher.publish(Float64(data=float(disturbance)))
+        self._human_publisher.publish(Float64(data=human))
+        self._disturbance_publisher.publish(Float64(data=disturbance))
         self._elapsed += self._dt
         if self._elapsed + 0.5 * self._dt >= self._duration:
             self.complete = True

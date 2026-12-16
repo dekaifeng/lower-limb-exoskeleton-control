@@ -1,4 +1,4 @@
-"""Deterministic fixed-step knee simulation with prescribed hip motion."""
+"""Fixed-step knee simulation with prescribed hip motion."""
 
 from __future__ import annotations
 
@@ -106,30 +106,32 @@ def run_simulation(
     noise = config["noise"]
     disturbance_cfg = config["disturbance"]
     noise_enabled = bool(noise.get("enabled", False))
+    angle_std = float(noise["angle_std"])
+    velocity_std = float(noise["velocity_std"])
     disturbance_enabled = bool(disturbance_cfg.get("enabled", False))
-    human_cfg = config["human"]
+    dist_start = float(disturbance_cfg["start"])
+    dist_end = dist_start + float(disturbance_cfg["duration"])
+    dist_torque = float(disturbance_cfg["torque"])
+    human_kp = float(config["human"]["kp"])
+    human_kd = float(config["human"]["kd"])
 
     for index, current_time in enumerate(time):
-        reference = gait.evaluate(float(current_time))
+        reference = gait.evaluate(current_time)
         hip[index], knee_ref[index], ankle_ref[index] = (
             reference.hip,
             reference.knee,
             reference.ankle,
         )
-        measured_q = knee[index] + (
-            rng.normal(0.0, float(noise["angle_std"])) if noise_enabled else 0.0
-        )
+        measured_q = knee[index] + (rng.normal(0.0, angle_std) if noise_enabled else 0.0)
         measured_dq = knee_velocity[index] + (
-            rng.normal(0.0, float(noise["velocity_std"])) if noise_enabled else 0.0
+            rng.normal(0.0, velocity_std) if noise_enabled else 0.0
         )
         assistance[index] = controller.compute(measured_q, measured_dq, reference)
-        human[index] = float(human_cfg["kp"]) * (reference.knee - knee[index]) + float(
-            human_cfg["kd"]
-        ) * (reference.knee_velocity - knee_velocity[index])
-        start = float(disturbance_cfg["start"])
-        end = start + float(disturbance_cfg["duration"])
-        if disturbance_enabled and start <= current_time < end:
-            disturbance[index] = float(disturbance_cfg["torque"])
+        human[index] = human_kp * (reference.knee - knee[index]) + human_kd * (
+            reference.knee_velocity - knee_velocity[index]
+        )
+        if disturbance_enabled and dist_start <= current_time < dist_end:
+            disturbance[index] = dist_torque
 
         if index == count - 1:
             break
@@ -140,9 +142,7 @@ def run_simulation(
         knee_velocity[index + 1] = knee_velocity[index] + acceleration * dt
         knee[index + 1] = knee[index] + knee_velocity[index + 1] * dt
 
-    disturbance_end = None
-    if disturbance_enabled:
-        disturbance_end = float(disturbance_cfg["start"]) + float(disturbance_cfg["duration"])
+    disturbance_end = dist_end if disturbance_enabled else None
     return SimulationResult(
         controller=controller.name,
         scenario=scenario,

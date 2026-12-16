@@ -1,4 +1,4 @@
-"""Analytic, explicitly synthetic periodic gait reference."""
+"""Analytic periodic gait reference."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ class GaitState:
 
 
 class SyntheticGait:
-    """Small Fourier series chosen for demonstration, not clinical fidelity."""
+    """Two-harmonic Fourier gait reference for simulation."""
 
     def __init__(self, period: float = 1.2) -> None:
         if period <= 0:
@@ -30,7 +30,7 @@ class SyntheticGait:
         self.omega = 2.0 * np.pi / period
 
     def evaluate(self, time: float) -> GaitState:
-        w, t = self.omega, float(time)
+        w, t = self.omega, time
         hip = 0.24 * np.sin(w * t) - 0.045 * np.sin(2.0 * w * t + 0.2)
         hip_d = 0.24 * w * np.cos(w * t) - 0.09 * w * np.cos(2.0 * w * t + 0.2)
         hip_dd = -0.24 * w**2 * np.sin(w * t) + 0.18 * w**2 * np.sin(2.0 * w * t + 0.2)

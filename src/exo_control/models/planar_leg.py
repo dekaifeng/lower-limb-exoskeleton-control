@@ -1,4 +1,4 @@
-"""Public textbook two-link planar rigid-body dynamics."""
+"""Two-link planar rigid-body leg dynamics."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from numpy.typing import ArrayLike, NDArray
 
 @dataclass(frozen=True)
 class LegParameters:
-    """Synthetic two-link parameters in SI units."""
+    """Two-link leg parameters in SI units."""
 
     thigh_mass: float = 7.0
     shank_mass: float = 3.5
@@ -40,9 +40,7 @@ class LegParameters:
 class PlanarLegModel:
     """Two rigid links with relative knee angle and viscous friction.
 
-    ``q[0]`` is the thigh angle from vertical and ``q[1]`` is the knee
-    relative angle. The formulation is intentionally compact and traceable to
-    standard two-link manipulator dynamics.
+    ``q[0]`` is the thigh angle from vertical and ``q[1]`` is the relative knee angle.
     """
 
     def __init__(self, parameters: LegParameters | None = None) -> None:

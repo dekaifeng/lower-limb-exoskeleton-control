@@ -1,10 +1,6 @@
-# Limitations and safety boundary
+# Limitations
 
-- The checked-in results use an illustrative analytic Fourier-series reference.
-  A separate workflow fits course-provided subject gait angles, included with
-  Professor Kazerooni's permission. Their model-coordinate mappings still
-  require validation before inverse-dynamics interpretation. The 1.2 s period
-  is assumed; the tables provide normalized phase, not measured timing.
+- The checked-in benchmark uses an analytic Fourier-series reference. A separate workflow fits course-provided subject gait angles (included with Professor Kazerooni's permission); those coordinate mappings require anatomical validation before interpreting inverse-dynamics torques, and the 1.2 s cycle period is assumed because the tables store normalized phase.
 - The leg is planar and rigid, with a prescribed hip and one simulated knee
   degree of freedom. It omits foot contact, actuator dynamics, delays,
   compliance, backlash, and three-dimensional motion.
@@ -24,6 +20,4 @@
   performance, worst-case execution time, functional safety, or medical-device
   compliance.
 
-This repository is for research, education, and portfolio demonstration. It
-is not medical-device software and must not be used for clinical or
-safety-critical control.
+This repository is for research and educational use and is not intended for clinical or hardware deployment without independent safety engineering and validation.

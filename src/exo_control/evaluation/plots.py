@@ -1,4 +1,4 @@
-"""Consistent publication-style plots for experiment outputs."""
+"""Plotting helpers for simulation and comparison results."""
 
 from __future__ import annotations
 
@@ -61,8 +61,8 @@ def plot_metric_bars(rows: Sequence[dict[str, object]], path: str | Path) -> Non
     nominal = [row for row in rows if row["scenario"] == "nominal"]
     fig, axes = plt.subplots(1, 3, figsize=(11, 3.6))
     for axis, (key, label, scale) in zip(axes, metrics):
-        names = [STYLE[str(row["controller"])][0] for row in nominal]
-        colors = [STYLE[str(row["controller"])][1] for row in nominal]
+        names = [STYLE[row["controller"]][0] for row in nominal]
+        colors = [STYLE[row["controller"]][1] for row in nominal]
         values = [float(row[key]) * scale for row in nominal]
         axis.bar(names, values, color=colors)
         axis.set_ylabel(label)
