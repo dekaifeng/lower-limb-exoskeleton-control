@@ -32,12 +32,12 @@ class PDController:
 
     def _measure(self, q: float, dq: float) -> tuple[float, float]:
         alpha = float(np.clip(self.limits.measurement_filter_alpha, 0.0, 1.0))
-        if self._filtered_q is None:
+        if self._filtered_q is None or self._filtered_dq is None:
             self._filtered_q, self._filtered_dq = q, dq
         else:
             self._filtered_q += alpha * (q - self._filtered_q)
-            self._filtered_dq += alpha * (dq - self._filtered_dq)  # type: ignore[operator]
-        return float(self._filtered_q), float(self._filtered_dq)
+            self._filtered_dq += alpha * (dq - self._filtered_dq)
+        return self._filtered_q, self._filtered_dq
 
     def _feedback(self, measured_q: float, measured_dq: float, reference: GaitState) -> float:
         return self.kp * (reference.knee - measured_q) + self.kd * (

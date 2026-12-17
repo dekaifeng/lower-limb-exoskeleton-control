@@ -90,23 +90,21 @@ class DataLoggerNode(Node):
         except ValueError as error:
             self.get_logger().warning(f"Ignored invalid joint state: {error}")
             return
-        stamp = float(message.header.stamp.sec) + float(message.header.stamp.nanosec) * 1e-9
-        if not math.isfinite(stamp):
-            return
+        stamp = message.header.stamp.sec + message.header.stamp.nanosec * 1e-9
         if self._first_stamp is None:
             self._first_stamp = stamp
         elapsed = stamp - self._first_stamp
-        row = (
-            elapsed,
-            self._reference_knee,
-            knee,
-            knee_velocity,
-            self._assistance,
-            self._human,
-            self._disturbance,
+        self._writer.writerow(
+            (
+                elapsed,
+                self._reference_knee,
+                knee,
+                knee_velocity,
+                self._assistance,
+                self._human,
+                self._disturbance,
+            )
         )
-        if all(math.isfinite(value) for value in row):
-            self._writer.writerow(row)
 
     def close(self) -> None:
         if not self._closed:
@@ -126,9 +124,6 @@ def main(args: list[str] | None = None) -> None:
         rclpy.spin(node)
     except KeyboardInterrupt:
         pass
-    except Exception:
-        if rclpy.ok():
-            raise
     finally:
         node.destroy_node()
         if rclpy.ok():

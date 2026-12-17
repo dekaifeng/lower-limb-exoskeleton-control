@@ -1,11 +1,11 @@
 # Course gait data workflow
 
-## Purpose and boundary
+## Purpose
 
-The optional course-data workflow replaces the illustrative gait reference
-with a subject mean computed from course-provided hip, knee, and ankle
-angle cycles. It creates an auditable bridge from a source table to a smooth
-periodic reference and its analytic first and second derivatives.
+The optional course-data workflow replaces the synthetic gait reference with a
+subject mean computed from course-provided hip, knee, and ankle angle cycles,
+fitting a smooth periodic Fourier series with analytic first and second
+derivatives.
 
 The three source tables are included with Professor Homayoon Kazerooni's
 permission, as confirmed by the repository maintainer on 2026-09-07. See the

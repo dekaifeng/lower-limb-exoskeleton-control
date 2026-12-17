@@ -28,7 +28,4 @@ class ControllerRuntime:
     def compute_if_ready(self) -> float | None:
         if self.reference is None or self.knee_state is None:
             return None
-        torque = float(self.controller.compute(*self.knee_state, self.reference))
-        if not math.isfinite(torque):
-            raise ValueError("controller produced NaN or Inf")
-        return torque
+        return self.controller.compute(*self.knee_state, self.reference)

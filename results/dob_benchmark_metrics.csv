@@ -1,0 +1,11 @@
+regime,controller,observer_bandwidth_rad_s,knee_rmse_deg,peak_error_deg,peak_torque_nm,rms_torque_nm,mechanical_work_j
+nominal,pd,0.0,3.8695,6.3002,3.3456,2.007,7.7571
+nominal,dob_pd,40.0,1.6077,4.5837,5.4824,3.1377,12.5219
+payload_plus_35,pd,0.0,5.0123,8.2558,4.5431,2.6398,10.2639
+payload_plus_35,dob_pd,40.0,1.6346,4.5837,7.3299,4.233,16.6606
+external_push,pd,0.0,6.8267,20.9855,14.082,3.8455,10.6391
+external_push,dob_pd,40.0,2.4248,8.9674,23.3086,5.7291,20.6945
+friction_5x,pd,0.0,3.7316,5.9198,3.2906,1.9699,6.9462
+friction_5x,dob_pd,40.0,1.7223,4.5837,5.5726,3.1355,11.6091
+noisy_push,pd,0.0,6.8117,20.9331,14.3948,3.8529,10.6536
+noisy_push,dob_pd,40.0,2.361,8.8043,23.4401,5.7375,20.6165

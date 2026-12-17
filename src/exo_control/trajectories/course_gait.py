@@ -71,11 +71,11 @@ class CourseGaitDataset:
 
     @property
     def subject_count(self) -> int:
-        return int(self.hip_deg.shape[0])
+        return self.hip_deg.shape[0]
 
     @property
     def sample_count(self) -> int:
-        return int(self.hip_deg.shape[1])
+        return self.hip_deg.shape[1]
 
     @property
     def phase(self) -> NDArray[np.float64]:
@@ -129,8 +129,8 @@ class FourierSeries:
         coefficients, *_ = np.linalg.lstsq(design, periodic, rcond=None)
         return cls(
             offset=float(coefficients[0]),
-            cosine=np.asarray(coefficients[1 : order + 1], dtype=float),
-            sine=np.asarray(coefficients[order + 1 :], dtype=float),
+            cosine=coefficients[1 : order + 1],
+            sine=coefficients[order + 1 :],
         )
 
     def evaluate(self, time: float, period: float) -> tuple[float, float, float]:
@@ -151,12 +151,7 @@ class FourierSeries:
 
 
 class CourseGait:
-    """Mean course gait represented by smooth periodic Fourier series.
-
-    The supplied joint conventions are explicit because clinical angles cannot
-    be assumed to match a robot model's generalized coordinates without a
-    documented sign and zero-offset mapping.
-    """
+    """Mean course gait represented by smooth periodic Fourier series."""
 
     def __init__(
         self,
@@ -168,7 +163,7 @@ class CourseGait:
         if period <= 0.0 or not np.isfinite(period):
             raise ValueError("gait period must be finite and positive")
         self.directory = Path(directory)
-        self.period = float(period)
+        self.period = period
         self.fourier_order = fourier_order
         self.dataset = CourseGaitDataset.from_directory(self.directory)
         supplied = dict(conventions or {})
@@ -209,7 +204,7 @@ class CourseGait:
             raise ValueError(f"unknown joint: {name}")
         values = np.asarray(
             [
-                self._models[name].evaluate(float(phase * self.period), self.period)
+                self._models[name].evaluate(phase * self.period, self.period)
                 for phase in self.dataset.phase
             ],
             dtype=float,

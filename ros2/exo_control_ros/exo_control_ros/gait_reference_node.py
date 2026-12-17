@@ -39,9 +39,6 @@ def main(args: list[str] | None = None) -> None:
         rclpy.spin(node)
     except KeyboardInterrupt:
         pass
-    except Exception:
-        if rclpy.ok():
-            raise
     finally:
         node.destroy_node()
         if rclpy.ok():
